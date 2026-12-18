@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decisiones del esquema</title>
+<meta name="claude:search" content="Tabla de decisiones para una app de intercambio de idiomas. Compara lo que ofrece el sitio original con el esquema actual y una propuesta, y deja elegir en cada fila entre aplicar la propuesta o dejarlo como está, con un campo de comentario. Genera un resumen para copiar. Diseño limpio en índigo y esmeralda, también conocido como formulario de decisiones o checklist de requisitos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: columna central; cada decisión es una tarjeta con 3 columnas (original / actual / propuesta) y los controles debajo. */
+:root{
+  --bg:#f4f5fb;
+  --surface:#ffffff;
+  --ink:#1b1f3b;
+  --muted:#5b6182;
+  --line:#dfe2f1;
+  --accent:#4338ca;
+  --accent-soft:#e8e7fb;
+  --ok:#047857;
+  --ok-soft:#d7f5e8;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10122a;--surface:#191c3a;--ink:#eceefc;--muted:#9fa5cc;--line:#2b2f57;
+    --accent:#a5a1ff;--accent-soft:#2a2c63;--ok:#5fe0b0;--ok-soft:#12372f;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10122a;--surface:#191c3a;--ink:#eceefc;--muted:#9fa5cc;--line:#2b2f57;
+  --accent:#a5a1ff;--accent-soft:#2a2c63;--ok:#5fe0b0;--ok-soft:#12372f;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;font-size:16px}
+.wrap{max-width:980px;margin:0 auto;padding:32px 16px 120px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:8px}
+h1{font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.15;margin:0;font-weight:800;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:65ch}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.progress{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.progress b{color:var(--ink)}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px;border-radius:10px;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#10122a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{color:#10122a}}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px;border-left:5px solid var(--line)}
+.card[data-choice="prop"]{border-left-color:var(--ok)}
+.card[data-choice="actual"]{border-left-color:var(--accent)}
+.card h2{margin:0;font-size:1.1rem;font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.col{background:var(--bg);border-radius:10px;padding:12px;min-width:0}
+.col.prop{background:var(--ok-soft)}
+.col small{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:4px}
+.col.prop small{color:var(--ok)}
+.col p{margin:0;font-size:.93rem}
+.choices{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.choice{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:999px;font-weight:600;font-size:.93rem}
+.choice:hover{border-color:var(--accent)}
+.choice[aria-pressed="true"].c-prop{background:var(--ok);border-color:var(--ok);color:#fff}
+.choice[aria-pressed="true"].c-actual{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .choice[aria-pressed="true"]{color:#10122a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .choice[aria-pressed="true"]{color:#10122a}}
+.rec{font-size:.78rem;font-weight:700;color:var(--ok);background:var(--ok-soft);padding:3px 9px;border-radius:999px}
+textarea{width:100%;min-height:56px;resize:vertical;font:inherit;font-size:.93rem;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+label.cm{font-size:.82rem;color:var(--muted);font-weight:600}
+.cmwrap{display:flex;flex-direction:column;gap:6px}
+
+.out{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.out h2{margin:0;font-size:1.1rem}
+.out textarea{min-height:220px;font-family:ui-monospace,Consolas,monospace;font-size:.85rem}
+.status{color:var(--ok);font-weight:600;min-height:1.4em}
+
+@media (max-width:720px){
+  .cols{grid-template-columns:1fr}
+  .wrap{padding-top:20px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .card{transition:border-color .15s}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Decisiones del esquema</h1>
+    <p>Para cada punto, elige aplicar mi propuesta o dejar el esquema como está, y añade un comentario si quieres algo distinto. Al final, copia el resumen y pégalo en el chat.</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="progress" id="progress" aria-live="polite"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="accept-rec" type="button">Aceptar todas mis recomendaciones</button>
+      <button class="btn" id="reset" type="button">Borrar elecciones</button>
+    </div>
+  </div>
+
+  <main id="list" style="display:flex;flex-direction:column;gap:16px"></main>
+
+  <section class="card" style="border-left-color:var(--line)">
+    <h2>Comentario general</h2>
+    <div class="cmwrap">
+      <label class="cm" for="general">Cualquier otra idea, cambio o duda</label>
+      <textarea id="general" placeholder="Escribe aquí lo que quieras añadir"></textarea>
+    </div>
+  </section>
+
+  <section class="out" aria-labelledby="out-title">
+    <h2 id="out-title">Resumen para enviar</h2>
+    <textarea id="summary" readonly aria-label="Resumen de decisiones"></textarea>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="btn primary" id="copy" type="button">Copiar resumen</button>
+      <span class="status" id="status" aria-live="polite"></span>
+    </div>
+  </section>
+</div>
+
+<script>
+const ITEMS = [
+  {id:"nivel", title:"Nivel de idioma",
+   orig:"Rango de nivel (Beginner a Proficiency) con filtro Desde/Hasta.",
+   actual:"Niveles A1–C2 por idioma que se aprende. Sin filtro por rango.",
+   prop:"Mantener A1–C2, mostrar equivalencias (Beginner, Intermediate, Advanced) y filtrar por rango en el buscador.", rec:"prop"},
+  {id:"penpal", title:"Correspondencia (pen-pal)",
+   orig:"Tercer tipo de intercambio, junto a presencial y chat.",
+   actual:"Solo modalidades face_to_face y online.",
+   prop:"Añadir penpal a modes.", rec:"prop"},
+  {id:"apps", title:"Apps de chat externas",
+   orig:"Lista de unas 30 apps (Skype, Zoom, WhatsApp, Discord, Telegram…).",
+   actual:"Solo se menciona en la descripción, sin campo propio.",
+   prop:"Añadir chat_apps text[] al perfil para elegir apps y poder filtrar por ellas.", rec:"prop"},
+  {id:"demo", title:"Edad y género",
+   orig:"Filtros por rango de edad y por género.",
+   actual:"No existen.",
+   prop:"Añadir birth_year y gender al perfil y filtros de edad y género en el buscador.", rec:"prop"},
+  {id:"lugar", title:"Provincia y zona horaria",
+   orig:"Filtros por provincia y por rango de zona horaria, además de país y ciudad.",
+   actual:"País, ciudad y timezone en el perfil. El buscador filtra solo por país y ciudad.",
+   prop:"Añadir state al perfil y filtrar por provincia y zona horaria.", rec:"prop"},
+  {id:"keyword", title:"Palabra clave",
+   orig:"Búsqueda por palabra clave.",
+   actual:"No existe.",
+   prop:"Buscar en biografía e intereses con ilike dentro de search_profiles.", rec:"prop"},
+  {id:"lastseen", title:"Orden por último acceso",
+   orig:"Ordenar por fecha de perfil o por último acceso.",
+   actual:"Orden por recientes o por puntuación.",
+   prop:"Añadir last_seen_at y una tercera opción de orden.", rec:"prop"},
+  {id:"spam", title:"Filtros anti-spam",
+   orig:"Rechazar mensajes por género o por idioma que no coincide.",
+   actual:"No existen.",
+   prop:"Añadirlos más adelante, cuando el chat funcione.", rec:"actual"},
+  {id:"reviews", title:"Reseñas",
+   orig:"No encontré un sistema de reseñas.",
+   actual:"Reseñas de 1 a 5 estrellas, solo tras una conversación, una por pareja.",
+   prop:"Mantenerlas tal cual. Son una mejora sobre el original.", rec:"prop"},
+  {id:"recursos", title:"Recursos",
+   orig:"Temas de conversación en una página larga por secciones. Frases de supervivencia por idioma y categoría.",
+   actual:"Tabla resources con tema o frase, idioma y categoría.",
+   prop:"Mantenerla y agrupar por categoría en la página, como el original.", rec:"prop"},
+  {id:"diseno", title:"Diseño",
+   orig:"Menú con Search, Resources, News, About, selector de idioma y modo oscuro.",
+   actual:"Estética moderna índigo y esmeralda, con nombre propio.",
+   prop:"Tomar la estructura de secciones y el modo oscuro, sin copiar marca ni textos.", rec:"prop"}
+];
+
+const KEY = "decisiones-esquema-v1";
+let state = {choices:{}, comments:{}, general:""};
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) state = Object.assign(state, s); } catch(e){}
+const hot = window.claude && window.claude.hot;
+const boot = hot && hot.ready ? (fn => hot.ready(d => fn(d && d.choices ? d : null))) : (fn => fn(null));
+
+const $ = id => document.getElementById(id);
+const list = $("list");
+const LABEL = {prop:"Aplicar propuesta", actual:"Dejar como está"};
+
+function persist(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+  if (hot && hot.snapshot) hot.snapshot(() => state);
+  update();
+}
+
+function build(){
+  list.innerHTML = "";
+  ITEMS.forEach(it => {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.id = "card-" + it.id;
+    card.innerHTML =
+      '<h2></h2>' +
+      '<div class="cols">' +
+        '<div class="col"><small>Sitio original</small><p></p></div>' +
+        '<div class="col"><small>Esquema actual</small><p></p></div>' +
+        '<div class="col prop"><small>Mi propuesta</small><p></p></div>' +
+      '</div>' +
+      '<div class="choices" role="group"></div>' +
+      '<div class="cmwrap"><label class="cm"></label><textarea></textarea></div>';
+    card.querySelector("h2").textContent = it.title;
+    const ps = card.querySelectorAll(".col p");
+    ps[0].textContent = it.orig; ps[1].textContent = it.actual; ps[2].textContent = it.prop;
+    const grp = card.querySelector(".choices");
+    grp.setAttribute("aria-label", "Decisión: " + it.title);
+    ["prop","actual"].forEach(k => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice c-" + k; b.dataset.k = k;
+      b.textContent = LABEL[k];
+      b.addEventListener("click", () => {
+        if (state.choices[it.id] === k) delete state.choices[it.id]; else state.choices[it.id] = k;
+        paint(it.id); persist();
+      });
+      grp.appendChild(b);
+      if (it.rec === k) { const r = document.createElement("span"); r.className = "rec"; r.textContent = "Recomendado"; grp.appendChild(r); }
+    });
+    const ta = card.querySelector("textarea");
+    ta.id = "cm-" + it.id;
+    card.querySelector("label").htmlFor = ta.id;
+    card.querySelector("label").textContent = "Otro comentario sobre este punto";
+    ta.value = state.comments[it.id] || "";
+    ta.addEventListener("input", () => { state.comments[it.id] = ta.value; persist(); });
+    list.appendChild(card);
+    paint(it.id);
+  });
+  $("general").value = state.general || "";
+}
+
+function paint(id){
+  const card = $("card-" + id), c = state.choices[id];
+  if (c) card.dataset.choice = c; else delete card.dataset.choice;
+  card.querySelectorAll(".choice").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === c)));
+}
+
+function summaryText(){
+  const lines = ["Decisiones sobre el esquema:", ""];
+  ITEMS.forEach(it => {
+    const c = state.choices[it.id];
+    const cm = (state.comments[it.id] || "").trim();
+    let line = "- " + it.title + ": " + (c ? LABEL[c] : "sin decidir");
+    if (cm) line += ". Comentario: " + cm.replace(/\s*\n\s*/g, " ");
+    lines.push(line);
+  });
+  const g = (state.general || "").trim();
+  if (g) { lines.push("", "Comentario general: " + g); }
+  return lines.join("\n");
+}
+
+function update(){
+  const done = ITEMS.filter(i => state.choices[i.id]).length;
+  $("progress").innerHTML = "<b>" + done + "</b> de " + ITEMS.length + " puntos decididos";
+  $("summary").value = summaryText();
+}
+
+$("general").addEventListener("input", e => { state.general = e.target.value; persist(); });
+$("accept-rec").addEventListener("click", () => {
+  ITEMS.forEach(it => { state.choices[it.id] = it.rec; paint(it.id); });
+  persist();
+});
+$("reset").addEventListener("click", () => {
+  state = {choices:{}, comments:{}, general:""};
+  build(); persist();
+});
+$("copy").addEventListener("click", async () => {
+  const s = $("status");
+  try { await navigator.clipboard.writeText($("summary").value); s.textContent = "Copiado. Pégalo en el chat."; }
+  catch(e){ $("summary").focus(); $("summary").select(); s.textContent = "Selecciona el texto y cópialo con Ctrl+C."; }
+});
+
+boot(d => { if (d) state = Object.assign({choices:{}, comments:{}, general:""}, d); build(); update(); });
+</script>
+</body>
+</html>
